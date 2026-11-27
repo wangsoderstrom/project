@@ -94,6 +94,10 @@ section{padding:clamp(70px,10vw,140px) 0 0}
 .panel .k{margin-bottom:10px}
 #hubnode{margin-top:34px;padding-top:24px;border-top:1px solid var(--ink);min-height:190px}
 .panel .name{font-size:clamp(26px,2.9vw,42px);white-space:nowrap}
+/* long names (BLOOD VESSELS) must not widen the panel column and shrink the badge: cap the size to the panel width */
+.hubgrid>*{min-width:0}
+#hubnode{container-type:inline-size}
+.panel .name{font-size:min(clamp(26px,2.9vw,42px),11cqi)}
 .panel .desc{margin:.35em 0 0}
 .panel .go{display:inline-block;margin-top:26px;text-decoration:none;border-bottom:1px solid currentColor}
 .dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--c);margin-right:.35em;vertical-align:.04em}
@@ -213,6 +217,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;padding-bottom:
   .gal{grid-template-columns:repeat(2,1fr)}
   .gal{grid-template-columns:1fr 1fr}.third,.half{grid-column:span 1}.full{grid-column:span 2}
   .g-a{grid-column:span 1}
+  .gal .solo{grid-column:span 2}
+  .hubgrid>*,.row>*{min-width:0}.hubctrl{flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -516,6 +522,17 @@ function sizeSig(){try{
   nmLines.forEach(([nm,ln])=>ln.setAttribute("x1",nm.getBBox().x+nm.getBBox().width+3));
 }catch(e){}}
 (document.fonts?document.fonts.ready:Promise.resolve()).then(sizeSig);sizeSig();
+/* mobile: centre the nervous system figure (labels are wider on the right, so widen the viewBox symmetrically) */
+const VB0=body.getAttribute("viewBox"), mqM=matchMedia("(max-width:900px)");
+function centerBody(){try{
+  if(!mqM.matches){body.setAttribute("viewBox",VB0);return}
+  const v=VB0.split(/\s+/).map(Number), nb=body.querySelector("#nerves").getBBox(), cx=nb.x+nb.width/2;
+  body.setAttribute("viewBox",VB0); const a=body.getBBox();
+  const half=Math.max(cx-Math.min(a.x,v[0]),Math.max(a.x+a.width,v[0]+v[2])-cx)+6;
+  body.setAttribute("viewBox",`${cx-half} ${v[1]} ${2*half} ${v[3]}`);
+}catch(e){}}
+centerBody();(document.fonts?document.fonts.ready:Promise.resolve()).then(centerBody);
+mqM.addEventListener?mqM.addEventListener("change",centerBody):mqM.addListener(centerBody);
 function focusInfra(f){
   const F=f||(sel?{n:sel}:null);
   sg.classList.toggle("focus",!!(F&&F.n));
@@ -551,6 +568,11 @@ document.addEventListener("keydown",e=>{
 
 /* ---------- GALLERY ---------- */
 const lb=$("#lb");
+/* mobile 2-column gallery: a single image left alone on its row spans the full width */
+(()=>{const fs=[...document.querySelectorAll(".gal>figure")];let col=0;
+  fs.forEach((f,i)=>{if(f.classList.contains("full")){col=0;return}
+    if(col===1){col=0;return}
+    const nx=fs[i+1]; if(!nx||nx.classList.contains("full"))f.classList.add("solo"); else col=1;});})();
 function openLB(img){lb.querySelector("img").src=img.src;lb.querySelector("img").alt=img.alt;lb.querySelector(".mono").textContent=img.dataset.cap||"";lb.classList.add("show")}
 lb.addEventListener("click",()=>lb.classList.remove("show"));
 document.querySelectorAll(".gal img,.bandgrid img,.earfig img").forEach(i=>i.addEventListener("click",()=>openLB(i)));
