@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensory Data Donor System</title>
+<meta name="description" content="The Sensory Data Donor System — a speculative project on human collective sensing, distributed intelligence and the ethics of becoming infrastructure.">
+<meta property="og:title" content="Sensory Data Donor System">
+<meta property="og:image" content="media/sdds_00_hub.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Diagol Grotesk: lägg era webbfont-filer i /fonts (se README) */
+@font-face{font-family:"Diagol Grotesk";src:url("fonts/DiagolGrotesk-Regular.woff2") format("woff2"),url("fonts/DiagolGrotesk-Medium.woff2") format("woff2"),url("fonts/DiagolGrotesk-Medium.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Diagol Grotesk";src:url("fonts/DiagolGrotesk-Medium.woff2") format("woff2"),url("fonts/DiagolGrotesk-Medium.woff") format("woff");font-weight:500;font-display:swap}
+
+:root{
+  --ink:#000000; --paper:#f3f3f1; --mute:#8b8682; --line:#000000; --glass:#efeeeb; --soft:#f6f5f3;
+  --sans:"Diagol Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --body:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"Roboto Mono",ui-monospace,Menlo,monospace;
+  --c:#000000;
+  --pad:clamp(18px,4vw,56px);
+  --max:1320px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:clamp(17px,1.45vw,21px);line-height:1.32;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.02em;text-transform:uppercase;line-height:1.4}
+.pill{display:inline-flex;align-items:center;font-family:var(--mono);font-size:12px;letter-spacing:.03em;text-transform:uppercase;border:1px solid var(--ink);border-radius:999px;padding:5px 12px 4px;white-space:nowrap;line-height:1}
+.pill.big{font-family:var(--sans);font-size:clamp(16px,1.5vw,21px);font-weight:500;padding:6px 12px 5px;letter-spacing:0}
+.pill.on{background:var(--ink);color:var(--paper)}
+.pill.big,.title h1{font-family:var(--sans)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.row{display:grid;grid-template-columns:minmax(150px,1fr) 3fr;gap:24px clamp(20px,3vw,48px);align-items:start}
+.row>.lab{padding-top:3px}
+section{padding:clamp(70px,10vw,140px) 0 0}
+.lead{max-width:30em;margin:0}
+.hd{font-family:var(--sans);font-weight:500;text-transform:uppercase;letter-spacing:-.005em;line-height:1.02;margin:0}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(243,243,241,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;height:52px}
+.top a{text-decoration:none}
+.top nav{display:flex;gap:18px;flex-wrap:wrap}
+.top nav a{opacity:.55;transition:opacity .2s}
+.top nav a:hover{opacity:1}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:18px;height:18px}
+
+/* splash */
+.splash{position:relative;height:100vh;height:100svh;min-height:420px;overflow:hidden;background:#1b1a19}
+.embedded .splash{height:var(--pvh,820px)}
+.splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:42% 45%}
+.splash .mk{position:absolute;left:50%;top:clamp(36px,9vh,90px);width:clamp(40px,3.6vw,54px);transform:translateX(-50%);fill:#fff}
+.splash .ttl{position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);display:flex;align-items:stretch;gap:clamp(8px,1vw,14px);color:#fff}
+.splash .ttl svg{width:clamp(7px,.7vw,10px);height:auto;flex:none}
+.splash .ttl h1{margin:0;padding:.2em 0;font-family:var(--sans);font-weight:500;text-transform:uppercase;text-align:center;font-size:clamp(17px,1.7vw,24px);line-height:1.02;letter-spacing:-.005em;white-space:nowrap}
+.splash .cue{position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#fff;text-decoration:none;opacity:.85}
+/* intro */
+.title{display:flex;justify-content:center;align-items:stretch;gap:clamp(10px,2vw,28px);margin:clamp(50px,7vw,90px) 0 clamp(40px,6vw,80px)}
+.title svg{width:clamp(8px,1vw,14px);height:auto;flex:none}
+.title h1{font-size:clamp(26px,3.4vw,46px);font-weight:500;line-height:.98;text-align:center;text-transform:uppercase;margin:0;padding:.18em 0;letter-spacing:-.01em}
+
+/* hub */
+.hubgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,4vw,64px);align-items:start}
+.hubgrid .panel{padding-top:clamp(40px,9vw,140px)}
+.hubstage{position:relative}
+#hubsvg{width:100%;height:auto;display:block;overflow:visible;touch-action:manipulation}
+#hubsvg .diode{cursor:pointer}
+#hubsvg .core{fill:var(--ink);transform-box:fill-box;transform-origin:center;transition:fill .2s,transform .2s}
+#hubsvg .diode.lent .core,#hubsvg .diode.flick .core{fill:var(--dc)}
+#hubsvg .diode.hover .core,#hubsvg .diode.on .core{fill:var(--dc);transform:scale(1.6)}
+#hubsvg .num{font-family:var(--mono);font-size:13px;fill:var(--ink);opacity:0;transition:opacity .2s;pointer-events:none}
+#hubsvg.active .num,#hubsvg .diode.on .num,#hubsvg .diode.hover .num{opacity:1}
+#hubsvg .center{cursor:pointer}
+.hubctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:34px;height:34px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:14px}
+.stepper button:hover{background:var(--ink);color:#fff}
+.stepper .count{min-width:64px;text-align:center}
+.meter{display:flex;align-items:center;gap:8px}
+#meter{display:flex;gap:6px}
+.meter i{display:block;width:8px;height:8px;border-radius:50%;background:#e3dfda;transition:background .3s}
+.panel .k{margin-bottom:10px}
+#hubnode{margin-top:34px;padding-top:24px;border-top:1px solid var(--ink);min-height:190px}
+.panel .name{font-size:clamp(26px,2.9vw,42px);white-space:nowrap}
+.panel .desc{margin:.35em 0 0}
+.panel .go{display:inline-block;margin-top:26px;text-decoration:none;border-bottom:1px solid currentColor}
+.dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--c);margin-right:.35em;vertical-align:.04em}
+.hint{color:var(--mute);margin-top:22px}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* body / nodes */
+.nodesgrid{max-width:1900px;margin:clamp(30px,5vw,60px) auto 0;padding:0 clamp(12px,1.8vw,32px);display:grid;grid-template-columns:minmax(0,.9425fr) minmax(0,1.87fr);gap:clamp(8px,1.5vw,32px);align-items:start}
+#bodysvg{width:100%;height:auto;display:block}
+#bodysvg .lbl{cursor:pointer}
+#bodysvg .lbl text{font-family:var(--mono);font-size:22px;fill:var(--ink);text-transform:uppercase}
+#bodysvg .lbl line{stroke:var(--ink);stroke-width:1}
+#bodysvg .lbl .nm{opacity:0;transition:opacity .25s}
+#bodysvg .lbl:hover .nm,#bodysvg .lbl.on .nm,#bodysvg .lbl.hov .nm{opacity:1}
+#bodysvg .lbl.on line{stroke:var(--ink);stroke-width:1.2}
+#bodysvg .lbl .hit{fill:transparent}
+#bodysvg .patch{fill:var(--paper);cursor:pointer;transition:fill .3s}
+#bodysvg .patch.on{fill:var(--c)}
+#bodysvg .patch:hover{fill:#ece9e5}
+#bodysvg .patch.on:hover{fill:var(--c)}
+.domains{display:flex;flex-wrap:wrap;gap:8px}
+.domains .pill{transition:background .25s,color .25s,opacity .25s;opacity:.3}
+.domains .pill.on{opacity:1}
+.bn2{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.thumb{width:54px;height:72px;object-fit:cover;display:block;cursor:zoom-in;flex:none}
+.thumb.wide{width:96px;height:54px}
+#bodysvg{max-width:none;margin:0}
+/* signals + infrastructure */
+.sigscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#sigsvg{width:100%;height:auto;display:block}
+#sigsvg .ph rect{fill:none;stroke:var(--ink);stroke-width:.8}
+#sigsvg .ph text{font-family:var(--mono);font-size:11px;fill:var(--ink);text-transform:uppercase;letter-spacing:.02em}
+#sigsvg .note{font-family:var(--body);font-size:13px;fill:var(--ink)}
+#sigsvg .sr{cursor:pointer;transition:opacity .25s}
+#sigsvg .sr .bg{fill:transparent}
+#sigsvg .sr .pt{font-family:var(--mono);font-size:9.5px;fill:var(--ink);text-transform:uppercase}
+#sigsvg .sr .nm,#sigsvg .sr .pl{font-family:var(--sans);font-weight:500;font-size:18px;fill:var(--ink);text-transform:uppercase}
+#sigsvg .sr .ds{font-family:var(--body);font-size:11.5px;fill:var(--ink)}
+#sigsvg .sr .ln{stroke:var(--ink);stroke-width:.8;transition:stroke .25s,stroke-width .25s}
+#sigsvg .sr .led{opacity:0;transition:opacity .25s}
+#sigsvg .sr.hi .ln{stroke:var(--rc);stroke-width:2}
+#sigsvg .sr.hi .led{opacity:1}
+#sigsvg.focus .sr{opacity:.28}
+#sigsvg.focus .sr.hi{opacity:1}
+#sigsvg .cv{fill:none;stroke:var(--ink);stroke-width:.6;transition:stroke .25s,stroke-width .25s,opacity .25s}
+#sigsvg.focus .cv{opacity:.12}
+#sigsvg.focus .cv.on{opacity:1;stroke-width:1.6}
+#sigsvg .dom{cursor:default}
+#sigsvg .dom rect{fill:var(--paper);stroke:var(--ink);stroke-width:.8;transition:fill .25s}
+#sigsvg .dom text{font-family:var(--sans);font-weight:500;font-size:16px;fill:var(--ink);text-transform:uppercase;transition:fill .25s}
+#sigsvg .dom.on rect{fill:var(--ink)}
+#sigsvg .dom.on text{fill:var(--paper)}
+
+/* intro + ear */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.2vw,16px)}
+.introgrid{display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(24px,4vw,64px);align-items:start}
+.earfig{margin:0}
+.earfig img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;cursor:zoom-in}
+.earfig figcaption{margin-top:8px}
+/* photo band */
+.bandgrid{display:grid;grid-template-columns:2fr 1fr;gap:clamp(8px,1.2vw,16px);height:clamp(300px,40vw,620px)}
+.bandgrid figure{margin:0;overflow:hidden}
+.bandgrid img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(8px,1.2vw,16px);margin-top:clamp(30px,5vw,60px)}
+.gal figure{margin:0}
+.gal img,.gal video{width:100%;height:100%;object-fit:cover;display:block;background:#e6e5e2;cursor:zoom-in}
+.gal video{cursor:default}
+.gal figcaption{margin-top:8px}
+.gal .fr{overflow:hidden}
+.third{grid-column:span 4}.third .fr{aspect-ratio:3/4}
+.half{grid-column:span 6}.half .fr{aspect-ratio:4/5}
+.full{grid-column:span 12}.full .fr{aspect-ratio:16/9}
+.lightbox{position:fixed;inset:0;background:rgba(243,243,241,.98);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;padding:4vh 4vw;cursor:zoom-out}
+.lightbox.show{display:flex}
+.lightbox img{max-width:100%;max-height:86vh;object-fit:contain}
+.lightbox .mono{margin-top:14px}
+
+/* about */
+.about .txt p{margin:0 0 1.1em;max-width:31em}
+.credits{font-family:var(--body);font-size:12px;line-height:1.45;max-width:34em}
+.credits .nw{white-space:nowrap}
+.credits b{font-weight:700}
+.credits a{text-decoration:none;border-bottom:1px solid currentColor}
+.abtn{cursor:pointer;background:none}
+.abtn .pm{display:inline-block;margin-left:8px;transition:transform .25s}
+.abtn[aria-expanded="true"] .pm{transform:rotate(45deg)}
+.abtn:hover{background:var(--ink);color:var(--paper)}
+.about .credits{margin-top:28px}
+.about .row{grid-template-columns:minmax(270px,1fr) 3fr}
+.about .txt{animation:fade .4s ease}
+.credits p{margin:0}
+.endmark{display:flex;justify-content:center;padding:clamp(70px,10vw,140px) 0 clamp(60px,8vw,110px)}
+#about{padding-top:0;padding-bottom:clamp(40px,6vw,70px);border-top:1px solid var(--ink)}
+#about>.wrap{padding-top:clamp(24px,3vw,36px)}
+.endmark svg{width:48px;height:auto}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;padding-bottom:28px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .about .row{grid-template-columns:1fr}
+  .introgrid{grid-template-columns:1fr}
+  .bandgrid{grid-template-columns:1fr;height:auto}.bandgrid img{height:auto}
+  .row{grid-template-columns:1fr}
+  .hubgrid,.nodesgrid{grid-template-columns:1fr}
+  #bodysvg{max-width:560px;margin:0 auto}
+  #sigsvg{min-width:860px}
+  .sigscroll{margin-top:30px}
+
+  .top nav{display:none}
+  .thead,.trow{grid-template-columns:1fr}
+  .trow .pn{margin-top:6px}
+  .trow{border-top:1px solid #e3dfda}
+  .trow .bn::after{display:none}
+  .trow .led{left:auto;right:0;top:18px}
+  .thead .pill:last-child{display:none}
+  .gal{grid-template-columns:repeat(2,1fr)}
+  .gal{grid-template-columns:1fr 1fr}.third,.half{grid-column:span 1}.full{grid-column:span 2}
+  .g-a{grid-column:span 1}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<section class="splash" aria-label="Sensory Data Donor System">
+  <img src="media/sdds_04_heart.jpg" alt="Heart node, a red glass patch with glowing diodes, worn on the arm">
+  <div class="ttl"><svg id="brL" aria-hidden="true"></svg><h1>Sensory<br>Data Donor<br>System</h1><svg id="brR" aria-hidden="true"></svg></div>
+  <svg class="mk" id="splashmark" aria-hidden="true"></svg>
+  <a class="cue mono" href="#top">↓</a>
+</section>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand mono" href="#top" ><svg id="brandmark" viewBox="0 0 10 10" aria-hidden="true"></svg>Sensory Data Donor System</a>
+    <nav class="mono">
+      <a href="#hub">Donor badge</a><a href="#nodes">Wearable nodes</a><a href="#map">Signals &amp; infrastructure</a><a href="#wearables">Wearables</a><a href="#about">About the project</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="row" style="margin-top:clamp(60px,8vw,110px)">
+      <div class="lab"><span class="pill">Donation</span></div>
+      <p class="lead">The Sensory Data Donor System collects data from wearable sensing nodes to monitor the health of the planet’s soil, oceans, air and infrastructure. Lend out part of your senses and body signals to help monitor the planet and fight climate change.</p>
+    </div>
+  </div>
+
+  <!-- HUB -->
+  <section id="hub">
+    <div class="wrap row">
+      <div class="lab"><span class="pill">Donor badge</span></div>
+      <div class="hubgrid">
+        <div class="hubstage">
+          <svg id="hubsvg" aria-label="The Hub donor badge. Select a diode to read which body signal it collects." role="group"></svg>
+          <div class="hubctrl">
+            <div class="stepper">
+              <button id="prev" aria-label="Previous signal">←</button>
+              <span class="count mono" id="count">—/08</span>
+              <button id="next" aria-label="Next signal">→</button>
+            </div>
+            <div class="meter mono" title="Signals connected"><span>Connected</span><span id="meter"></span></div>
+          </div>
+        </div>
+        <div class="panel" id="hubpanel" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHOTOS -->
+  <section class="band">
+    <div class="wrap">
+      <div class="bandgrid">
+        <figure><img src="media/sdds_table_01.jpg" alt="All wearable nodes and the hub, in coloured glass, laid out on a cast slab" loading="lazy" data-cap="Sensory Data Donor System — nodes and hub"></figure>
+        <figure><img src="media/sdds_00_hub.jpg" alt="The Hub donor badge, frosted glass with glowing diodes, worn on a jacket" loading="lazy" data-cap="00 — Hub donor badge"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNALS + INFRASTRUCTURE -->
+  <section id="signals">
+    <div class="wrap">
+        <div class="introgrid">
+        <div>
+          <p class="lead">You have always been a sensor. You have just never been read as part of a planetary whole. Give not money or time, but your pulse, hearing or touch. Wear it for the planet.</p>
+          <p class="lead" style="margin-top:1.2em">Millions of donors lending their senses form a planetary nervous system: a new infrastructure with the human body as the ultimate sensor.<br>Let the Earth sense through you.<br>Become a donor today.</p>
+        </div>
+        <div class="pair">
+          <figure class="earfig"><img src="media/sdds_02_ear.jpg" alt="Violet ear node worn on the ear" loading="lazy" data-cap="02 — Ear patch · Ear"><figcaption class="mono">02 — Ear patch · Ear</figcaption></figure>
+          <figure class="earfig"><img src="media/sdds_03_lungs.jpg" alt="Pale green lung node worn on the chest" loading="lazy" data-cap="03 — Chest patch · Lungs"><figcaption class="mono">03 — Chest patch · Lungs</figcaption></figure>
+        </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- NODES / BODY -->
+  <section id="nodes">
+    <div class="wrap">
+      <div class="row">
+        <div class="lab"><span class="pill">Wearable nodes</span></div>
+        <p class="lead">Your skin’s galvanic response detects chemicals, your lungs encode air quality and your gut registers microbiome activity.<br>Connect up to 8 body signals.</p>
+      </div>
+    </div>
+    <div class="nodesgrid" id="map">
+      <svg id="bodysvg" viewBox="-90 150 975 1034.5" aria-label="Nervous system diagram with wearable nodes 00 to 08"></svg>
+      <div class="sigscroll"><svg id="sigsvg" viewBox="10 158 1165 623" aria-label="Table of the eight body signals, their planetary signal and application, and how they connect to industry, transportation, agriculture and life at home"></svg></div>
+    </div>
+  </section>
+
+  <!-- WEARABLES -->
+  <section id="wearables">
+    <div class="wrap">
+      <div class="row"><div class="lab"><span class="pill">Wearables</span></div><div></div></div>
+      <div class="gal">
+        <figure class="half"><div class="fr"><img src="media/sdds_table_02.jpg" alt="The nodes and hub on the cast slab, seen from above" loading="lazy" data-cap="Nodes and hub"></div><figcaption class="mono">Nodes and hub</figcaption></figure>
+        <figure class="half"><div class="fr"><img src="media/sdds_01_nose.jpg" alt="Blue nose node worn over the forehead and nose bridge" loading="lazy" data-cap="01 — Forehead patch · Nose"></div><figcaption class="mono">01 — Forehead patch · Nose</figcaption></figure>
+        <figure class="third"><div class="fr"><video src="media/sdds_hub_loop.mp4" poster="media/sdds_hub_loop_poster.jpg" muted loop playsinline preload="none" aria-label="The Hub with diodes lighting up"></video></div><figcaption class="mono">00 — Hub, diode sequence</figcaption></figure>
+        <figure class="third"><div class="fr"><img src="media/sdds_02_ear.jpg" alt="Violet ear node worn on the ear" loading="lazy" data-cap="02 — Ear patch · Ear"></div><figcaption class="mono">02 — Ear patch · Ear</figcaption></figure>
+        <figure class="third"><div class="fr"><img src="media/sdds_photo_03.jpg" alt="Lit hub, hand node and heart node on the cast slab" loading="lazy" data-cap="Hub, hand and heart nodes"></div><figcaption class="mono">Hub, hand and heart nodes</figcaption></figure>
+        <figure class="full"><div class="fr"><img src="media/sdds_04_heart.jpg" alt="Red heart node worn on the arm" loading="lazy" data-cap="04 — Arm patch · Heart"></div><figcaption class="mono">04 — Arm patch · Heart</figcaption></figure>
+        <figure class="half"><div class="fr"><img src="media/sdds_photo_01.jpg" alt="The frosted glass hub held in a hand" loading="lazy" data-cap="00 — Hub, in hand"></div><figcaption class="mono">00 — Hub, in hand</figcaption></figure>
+        <figure class="half"><div class="fr"><img src="media/sdds_03_lungs_45.jpg" alt="Pale green lung node worn on the chest" loading="lazy" data-cap="03 — Chest patch · Lungs"></div><figcaption class="mono">03 — Chest patch · Lungs</figcaption></figure>
+        <figure class="third"><div class="fr"><img src="media/sdds_photo_02.jpg" alt="A large drawing of a human nervous system with colour washes, hung on a wall" loading="lazy" data-cap="Nervous system, drawing"></div><figcaption class="mono">Nervous system, drawing</figcaption></figure>
+        <figure class="third"><div class="fr"><video src="media/sdds_nose_hand.mp4" poster="media/sdds_nose_hand_poster.jpg" muted loop playsinline preload="none" aria-label="The nose node held in a hand, diodes lighting up"></video></div><figcaption class="mono">01 — Nose node, diode sequence</figcaption></figure>
+        <figure class="third"><div class="fr"><img src="media/sdds_photo_04.jpg" alt="The hub with lit diodes resting on an oval base" loading="lazy" data-cap="00 — Hub on base"></div><figcaption class="mono">00 — Hub on base</figcaption></figure>
+      </div>
+    </div>
+    <div class="endmark"><svg id="endmark" aria-hidden="true"></svg></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="about">
+    <div class="wrap row">
+      <div class="lab">
+        <button class="pill abtn" id="aboutbtn" aria-expanded="false" aria-controls="abouttxt">About the project <span class="pm">+</span></button>
+        <div class="credits">
+          <p><b>Concept &amp; artwork:</b> <a href="https://wangsoderstrom.com" target="_blank" rel="noopener">Wang &amp; Söderström</a></p>
+          <p><b>Curator:</b> <a href="https://majkenovergaard.net/" target="_blank" rel="noopener"><span class="nw">Majken Overgaard</span></a></p>
+          <p><b>Developed within:</b> <a href="https://cts.ku.dk/projects/greenwatch/" target="_blank" rel="noopener">GREENWATCH</a><br>Green Surveillance: Imagining a Sustainable Internet of Things. ERC Advanced Grant, Center for Tracking and Society, University of Copenhagen</p>
+          <p><b>Principal investigator:</b> <span class="nw">Klaus Bruhn Jensen</span></p>
+          <p><b>Research team:</b> <span class="nw">Dechun Zhang</span>, <span class="nw">Semahat Ece Elbeyi</span>, <span class="nw">Kiran Kappeler</span>, <span class="nw">Yang Yang</span>, <span class="nw">Xiaoyue Yan</span>, <span class="nw">Kellie Dunn</span></p>
+          <p><b>Digital Production:</b> <a href="https://neworb.services/" target="_blank" rel="noopener">New Orb</a></p>
+          <p><b>Photography:</b> <span class="nw">Robert Damisch</span> and <span class="nw">Wang &amp; Söderström</span></p>
+        </div>
+      </div>
+      <div class="txt" id="abouttxt" hidden>
+        <p>The Sensory Data Donor System is a speculative project on human collective sensing, distributed intelligence and the ethics of becoming infrastructure. It focuses on the ethical dilemma of using IoT systems to monitor the planet’s health in exchange for our privacy.</p>
+        <p>Many of us have already consented to having our biometric data recorded by sensors to optimise our daily lives. We pay with our faces, smartwatches track our heart rate, rings optimise our sleep and insurers give discounts for step counts. Plenty of IoT systems already monitor us, either for the sake of the individual or for the profit of stakeholders.</p>
+        <p>The work envisions wearable sensing nodes whose data help monitor the health of the planet’s soil, oceans, air and infrastructure, treating the human body as the ultimate sensor. Our senses and bodily systems have been fine-tuned over millions of years. In a way we have always been sensors, a technology of our own. We have just never been read as a planetary system.</p>
+        <p>Borrowing from existing donor systems and badges, such as blood donation or climate philanthropy, the Sensory Data Donor System draws on our habit of proudly showing support for civic causes. It introduces a visible donor badge that acts as a hub, connecting wearable nodes that collect data from the body. Instead of donating time or money, participants lend out their senses and body signals, such as pulse, hearing or touch, to help monitor the planet and ultimately fight climate change.</p>
+        <p>For instance, the skin’s galvanic response could register chemicals, the lungs could encode air quality and the gut could register microbiome activity.</p>
+        <p>What would make us contribute to such a sensory system, and what would not?</p>
+        <p>At its core, the project raises ethical questions about how to face our climate challenges in a technological landscape.<br>How much privacy are we willing to give up for the planet’s health? To be connected is to be exposed. Would we accept that exposure for something larger than ourselves? Who controls the system? And what does it mean to sense together, rather than simply be sensed?</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+
+<div class="lightbox" id="lb" role="dialog" aria-modal="true"><img alt=""><div class="mono"></div></div>
+
+<script src="sdds-vectors.js"></script>
+<script>
+(function(){
+const V=window.SDDS_VEC, NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const $=s=>document.querySelector(s);
+
+const DOM={industry:"Industry",transport:"Transportation",agriculture:"Agriculture",home:"Life at home"};
+const N=[
+ {n:0,patch:"Hub donor badge",c:"#ff2fb4",anchor:[471.5,312.8]},
+ {n:1,patch:"Forehead patch",body:"Nose",bd:"Smell & airborne particles",pl:"Pollen seasons & pesticide drift",pd:"Crop timing, ecosystem shifts",dom:["agriculture","home"],c:"#3f4dff",anchor:[425.5,176.7],img:"media/sdds_01_nose.jpg"},
+ {n:2,patch:"Ear patch",body:"Ear",bd:"Soundscape & frequency range",pl:"Bioacoustics & machine noise",pd:"Biodiversity monitoring, noise regulation",dom:["industry","transport"],c:"#b9a3f0",anchor:[495,214],img:"media/sdds_02_ear.jpg"},
+ {n:3,patch:"Chest patch",body:"Lungs",bd:"Respiration rate & depth",pl:"CO<sub>2</sub>, fumes & ozone",pd:"Ventilation, air quality, emission control",dom:["industry","transport","home"],c:"#17c98a",anchor:[450,378.9],img:"media/sdds_03_lungs.jpg"},
+ {n:4,patch:"Arm patch",body:"Heart",bd:"Heart rate & variability",pl:"Heat strain surveillance",pd:"Cooling centres, work-rest cycles",dom:["industry","agriculture","home"],c:"#ff2d1a",anchor:[608.3,520.4],img:"media/sdds_04_heart.jpg",wide:1},
+ {n:5,patch:"Arm patch",body:"Skin",bd:"Galvanic response & temperature",pl:"Urban heat & chemical exposure",pd:"Green infrastructure, pesticide control",dom:["industry","agriculture","home"],c:"#1f2a78",anchor:[274,542.4]},
+ {n:6,patch:"Abdominal patch",body:"Gut",bd:"Microbiome activity",pl:"Soil microbiome & carbon storage",pd:"Regenerative farming, fertiliser use",dom:["agriculture","home"],c:"#4a9be8",anchor:[441.9,556.6]},
+ {n:7,patch:"Hand patch",body:"Hand",bd:"Touch & water contact",pl:"Sea temperature & microplastics",pd:"Laundry filters, textile regulation",dom:["industry","home"],c:"#f2c230",anchor:[254.4,660.7]},
+ {n:8,patch:"Leg patch",body:"Blood vessels",bd:"Blood flow & oxygen saturation",pl:"Exhaust & carbon monoxide",pd:"Traffic rerouting, indoor gas alerts",dom:["transport","home"],c:"#0e6b47",anchor:[347.9,734.4]}
+];
+const pad=n=>String(n).padStart(2,"0");
+let sel=null; const lent=new Set();
+
+/* ---------- small marks ---------- */
+function mark(svg,d,box,fill){svg.setAttribute("viewBox",`${box[0]} ${box[1]} ${box[2]-box[0]} ${box[3]-box[1]}`);el("path",{d,fill:fill||"currentColor"},svg)}
+mark($("#brandmark"),V.logo,V.logoBox);
+mark($("#splashmark"),V.logo,V.logoBox,"#fff");
+mark($("#endmark"),V.logo,V.logoBox,"#000");
+mark($("#brL"),V.brL,[219,83,249.5,225.5],"#fff");
+mark($("#brR"),V.brR,[635.5,83,665.5,225.5],"#fff");
+["#brL","#brR"].forEach(s=>{$(s).setAttribute("preserveAspectRatio","none");const p=$(s+" path");p.setAttribute("stroke","#fff");p.setAttribute("stroke-width","1");p.setAttribute("vector-effect","non-scaling-stroke")});
+
+/* ---------- HUB ---------- */
+const hub=$("#hubsvg");
+hub.setAttribute("viewBox","250 445 387 418");
+const defs=el("defs",{},hub);
+const clip=el("clipPath",{id:"hubclip"},defs); el("path",{d:V.hubGlass,"fill-rule":"evenodd"},clip);
+const C=[443.5,653.2];
+const arms=[[-114,189],[-70,196],[-26,171],[29,165],[69,190],[117,192],[151,173],[-154,176]];
+const diodes=[];
+N.slice(1).forEach((d,i)=>{
+  const [a,r]=arms[i], rad=a*Math.PI/180, k=.6;
+  const x=C[0]+Math.cos(rad)*r*k, y=C[1]+Math.sin(rad)*r*k;
+  const grp=el("g",{class:"diode","data-n":d.n,tabindex:0,role:"button","aria-label":`${pad(d.n)} ${d.body}`,style:`--dc:${d.c}`},null);
+  el("circle",{class:"core",cx:x,cy:y,r:5},grp);
+  const tx=C[0]+Math.cos(rad)*r*1.08, ty=C[1]+Math.sin(rad)*r*1.08;
+  const t=el("text",{class:"num",x:tx,y:ty+4,"text-anchor":Math.cos(rad)>.25?"start":Math.cos(rad)<-.25?"end":"middle"},grp);t.textContent=pad(d.n);
+  el("circle",{class:"hit",cx:x,cy:y,r:30,fill:"transparent"},grp);
+  diodes.push(grp);
+});
+// glow is clipped to the glass shape; number labels sit outside the badge
+diodes.forEach(g=>hub.appendChild(g));
+el("path",{d:V.hubRing,fill:"#000000",style:"pointer-events:none"},hub);
+// center hole -> hub info
+const center=el("ellipse",{class:"center",cx:442.5,cy:653,rx:30,ry:54,fill:"transparent"},hub);
+
+let flickT=null;
+function startFlicker(){
+  if(flickT||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  hub.classList.add("active");
+  const tick=()=>{diodes.forEach(g=>{if(Math.random()<.38){g.classList.add("flick");g.style.setProperty("--f",(.45+Math.random()*.55).toFixed(2))}else g.classList.remove("flick")})};
+  tick();flickT=setInterval(tick,380);
+}
+function stopFlicker(){clearInterval(flickT);flickT=null;hub.classList.remove("active");diodes.forEach(g=>g.classList.remove("flick"))}
+hub.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")startFlicker()});
+hub.addEventListener("pointerleave",stopFlicker);
+diodes.forEach(g=>{
+  const n=+g.dataset.n;
+  g.addEventListener("pointerenter",()=>{g.classList.add("hover");if(sel!==n)renderHubPanel(n,true)});
+  g.addEventListener("pointerleave",()=>{g.classList.remove("hover");renderHubPanel(sel)});
+  g.addEventListener("click",e=>{e.stopPropagation();select(n)});
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n)}});
+});
+center.addEventListener("click",e=>{e.stopPropagation();select(0)});
+hub.addEventListener("click",e=>{ if(e.target.closest(".diode,.center"))return; if(flickT)stopFlicker(); else {startFlicker();setTimeout(stopFlicker,2600)} });
+$("#prev").onclick=()=>select(sel==null||sel<=1?8:sel-1);
+$("#next").onclick=()=>select(sel==null||sel>=8?1:sel+1);
+const meter=$("#meter");
+for(let i=1;i<=8;i++)meter.appendChild(document.createElement("i"));
+
+$("#hubpanel").innerHTML=`<div class="k mono">00 — Hub donor badge</div><p class="lead">The Hub is your donor badge. It connects your wearable nodes to the system. The more you contribute, the brighter it shines.</p><div id="hubnode"></div>`;
+function renderHubPanel(n,preview){
+  const p=$("#hubnode"); const d=N[n];
+  if(n==null||n===0){
+    p.innerHTML=`<div class="hint mono">Hover the hub · select a diode to read which body signal it collects</div>`;
+  } else {
+    p.innerHTML=`<div class="k mono">${pad(n)} — ${d.patch}</div><h2 class="hd name" style="--c:${d.c}"><span class="dot"></span>${d.body}</h2><p class="desc">${d.bd}</p>${preview?"":`<a class="go mono" href="#nodes">Show the node on the body ↓</a>`}`;
+  }
+  if(!preview){p.classList.remove("fade");void p.offsetWidth;p.classList.add("fade")}
+}
+
+/* ---------- BODY ---------- */
+const body=$("#bodysvg");
+const bdefs=el("defs",{},body);
+el("path",{id:"nerves",d:V.nerves,fill:"#000000"},body);
+const patchEls=V.patches.map(([n,d])=>{const p=el("path",{class:"patch",d,"data-n":n},body);p.addEventListener("click",()=>select(n));return p});
+// leader labels like the A3
+const L={1:[425.5,176.7,588.8,"r"],2:[495,214,588.8,"r"],0:[471.5,312.8,588.8,"r"],3:[450,378.9,656.1,"r"],4:[608.3,520.4,759.7,"r"],6:[441.9,556.6,759.7,"r"],5:[274,542.4,137,"l"],7:[254.4,660.7,137,"l"],8:[347.9,734.4,137,"l"]};
+const lbls={};
+Object.entries(L).forEach(([n,[x,y,ex,s]])=>{
+  n=+n; const d=N[n];
+  const g=el("g",{class:"lbl","data-n":n,tabindex:0,role:"button","aria-label":`${pad(n)} ${d.body||d.patch}`},body);
+  el("line",{x1:x,y1:y,x2:ex,y2:y},g);
+  const t=el("text",{x:s==="r"?ex+8:ex-8,y:y+4.3,"text-anchor":s==="r"?"start":"end"},g);
+  const nm=(d.body||"Hub").toUpperCase();
+  if(s==="r"){t.innerHTML=`${pad(n)}<tspan class="nm"> ${nm}</tspan>`}else{t.innerHTML=`<tspan class="nm">${nm} </tspan>${pad(n)}`}
+  el("rect",s==="r"?{class:"hit",x:x-4,y:y-10,width:ex-x+150,height:20}:{class:"hit",x:ex-150,y:y-10,width:x-ex+154,height:20},g);
+  g.addEventListener("click",()=>select(n));
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n)}});
+  lbls[n]=g;
+});
+
+function domainPills(d){return `<div class="domains">${Object.keys(DOM).map(k=>`<span class="pill ${d.dom&&d.dom.includes(k)?"on":""}">${DOM[k]}</span>`).join("")}</div>`}
+/* ---------- SIGNALS + INFRASTRUCTURE (one horizontal diagram, as the A2 reference) ---------- */
+const sg=$("#sigsvg");
+const PL2={1:["Pollen seasons &","pesticide drift"],2:["Bioacoustics &","machine noise"],3:["CO<tspan baseline-shift='sub' font-size='11'>2</tspan>, fumes &","ozone"],4:["Heat strain","surveillance"],5:["Urban heat &","chemical exposure"],6:["Soil microbiome &","carbon storage"],7:["Sea temperature &","microplastics"],8:["Exhaust &","carbon monoxide"]};
+const DY={industry:313,transport:432,agriculture:553,home:674};
+const pills=[];
+function pill(x,y,label){const g=el("g",{class:"ph"},sg);const r=el("rect",{x,y:y-9.5,height:19,rx:9.5,width:100},g);const t=el("text",{x:x+10,y:y+3.3},g);t.textContent=label;pills.push([r,t,10]);return g}
+pill(25,176,"Body signal");pill(304,176,"Planetary signal/ application");pill(611,176,"Infrastructure");
+["Together we become the infrastructure that","keeps industry, transport, agriculture and","homes in tune with the planet."].forEach((l,i)=>{const t=el("text",{class:"note",x:890,y:180+i*17},sg);t.textContent=l});
+const cg=el("g",{},sg);
+const curves=[]; const srows={}; const nmLines=[];
+N.slice(1).forEach((d,i)=>{
+  const y0=230+70.75*i, mid=y0+14;
+  const g=el("g",{class:"sr","data-n":d.n,tabindex:0,role:"button",style:`--rc:${d.c}`},sg);
+  el("rect",{class:"bg",x:15,y:y0-12,width:600,height:68},g);
+  const pt=el("text",{class:"pt",x:25,y:y0+3},g);pt.textContent=`${pad(d.n)} — ${d.patch}`;
+  const nm=el("text",{class:"nm",x:25,y:y0+20},g);nm.textContent=d.body;
+  const ds=el("text",{class:"ds",x:25,y:y0+32},g);ds.textContent=d.bd;
+  const ln=el("line",{class:"ln",x1:90,y1:mid,x2:290,y2:mid},g);nmLines.push([nm,ln]);
+  el("circle",{class:"led",cx:18,cy:mid,r:3,fill:d.c},g);
+  const pl=el("text",{class:"pl",x:304,y:y0+20},g);pl.innerHTML=`<tspan x="304">${PL2[d.n][0]}</tspan><tspan x="304" dy="20">${PL2[d.n][1]}</tspan>`;
+  const pd=el("text",{class:"ds",x:304,y:y0+52},g);pd.textContent=d.pd;
+  const k=d.dom.length, off=k===3?[-5,0,5]:[-2.5,2.5];
+  d.dom.forEach((dm,j)=>{
+    const y=mid+off[j], Y=DY[dm];
+    const c=el("path",{class:"cv",d:`M611 ${y}C${611+125} ${y} ${870-125} ${Y} 870 ${Y}`,"data-n":d.n,"data-d":dm},cg);curves.push(c);
+    el("circle",{cx:611,cy:y,r:1.5,fill:"#000000"},sg);
+  });
+  g.addEventListener("click",()=>select(d.n));
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"){select(d.n)}});
+  g.addEventListener("pointerenter",()=>focusInfra({n:d.n}));
+  g.addEventListener("pointerleave",()=>focusInfra(null));
+  srows[d.n]=g;
+});
+const domEls={};
+Object.entries(DY).forEach(([k,y])=>{
+  el("circle",{cx:870,cy:y,r:1.5,fill:"#000000"},sg);
+  const g=el("g",{class:"dom","data-d":k},sg);
+  const r=el("rect",{x:890,y:y-13,width:120,height:26,rx:13},g);
+  const t=el("text",{x:900,y:y+5.6},g);t.textContent=DOM[k];
+  pills.push([r,t,10]);
+  domEls[k]=g;
+});
+function sizeSig(){try{
+  pills.forEach(([r,t,pd])=>r.setAttribute("width",t.getBBox().width+pd*2));
+  nmLines.forEach(([nm,ln])=>ln.setAttribute("x1",nm.getBBox().x+nm.getBBox().width+3));
+}catch(e){}}
+(document.fonts?document.fonts.ready:Promise.resolve()).then(sizeSig);sizeSig();
+function focusInfra(f){
+  const F=f||(sel?{n:sel}:null);
+  sg.classList.toggle("focus",!!(F&&F.n));
+  const col=F&&F.n?N[F.n].c:"#000000";
+  curves.forEach(c=>{const on=!!(F&&F.n&&+c.dataset.n===F.n);c.classList.toggle("on",on);c.style.stroke=on?col:""});
+  Object.entries(srows).forEach(([n,g])=>g.classList.toggle("hi",!!(F&&F.n&&+n===F.n)));
+  // fill the same node on the body
+  patchEls.forEach(p=>{const on=!!(F&&F.n&&+p.dataset.n===F.n);p.style.fill=on?N[F.n].c:""});
+  Object.entries(lbls).forEach(([k,g])=>g.classList.toggle("hov",!!(F&&F.n&&+k===F.n)));
+}
+
+/* ---------- SELECT ---------- */
+function select(n){
+  sel=n;
+  if(n>0)lent.add(n);
+  diodes.forEach(g=>{const k=+g.dataset.n;g.classList.toggle("on",k===n);g.classList.toggle("lent",lent.has(k)&&k!==n)});
+  $("#count").textContent=n>0?`${pad(n)}/08`:"—/08";
+  [...meter.children].forEach((i,ix)=>{const d=N[ix+1];i.style.background=lent.has(ix+1)?d.c:""});
+  renderHubPanel(n);
+  // body
+  const d=N[n];
+  document.documentElement.style.setProperty("--c",d.c);
+  patchEls.forEach(p=>p.classList.toggle("on",+p.dataset.n===n));
+  Object.entries(lbls).forEach(([k,g])=>g.classList.toggle("on",+k===n));
+  Object.entries(srows).forEach(([k,g])=>g.classList.toggle("on",+k===n));
+  focusInfra(null);
+}
+document.addEventListener("keydown",e=>{
+  if(lb.classList.contains("show")){if(e.key==="Escape")lb.classList.remove("show");return}
+  const r=hub.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight)return;
+  if(e.key==="ArrowRight")$("#next").click(); if(e.key==="ArrowLeft")$("#prev").click();
+});
+
+/* ---------- GALLERY ---------- */
+const lb=$("#lb");
+function openLB(img){lb.querySelector("img").src=img.src;lb.querySelector("img").alt=img.alt;lb.querySelector(".mono").textContent=img.dataset.cap||"";lb.classList.add("show")}
+lb.addEventListener("click",()=>lb.classList.remove("show"));
+document.querySelectorAll(".gal img,.bandgrid img,.earfig img").forEach(i=>i.addEventListener("click",()=>openLB(i)));
+if("IntersectionObserver" in window){const vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.preload="auto";v.play().catch(()=>{})}else v.pause()}),{threshold:.3});document.querySelectorAll(".gal video").forEach(v=>vo.observe(v))}
+
+/* slow scroll from the hub to the body, so the photos in between are seen */
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let parentAck=false;
+addEventListener("message",e=>{if(e.data&&e.data.sddsScrollAck)parentAck=true});
+function slowScrollTo(target,dur){
+  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const canScroll=document.documentElement.scrollHeight>innerHeight+20;
+  if(canScroll){
+    if(reduce){target.scrollIntoView();return}
+    const start=scrollY, end=target.getBoundingClientRect().top+scrollY-60, d=end-start, t0=performance.now();
+    let stop=false; const cancel=()=>{stop=true}; addEventListener("wheel",cancel,{once:true,passive:true}); addEventListener("touchstart",cancel,{once:true,passive:true});
+    document.documentElement.style.scrollBehavior="auto";
+    (function step(now){if(stop)return;const t=Math.min(1,(now-t0)/dur);scrollTo(0,start+d*ease(t));if(t<1)requestAnimationFrame(step);else document.documentElement.style.scrollBehavior=""})(t0);
+    return;
+  }
+  // embedded at full height (Cargo iframe, previews): the outer page scrolls, so ask it to glide
+  const y=target.getBoundingClientRect().top+scrollY;
+  parentAck=false;
+  try{parent.postMessage({sddsScrollTo:y,dur},"*")}catch(e){}
+  setTimeout(()=>{if(!parentAck)target.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})},150);
+}
+$("#hubpanel").addEventListener("click",e=>{const a=e.target.closest("a.go");if(!a)return;e.preventDefault();slowScrollTo($("#nodes"),2600)});
+
+/* ---------- init ---------- */
+const ab=$("#aboutbtn"),at=$("#abouttxt");
+const setAbout=o=>{at.hidden=!o;ab.setAttribute("aria-expanded",o)};
+ab.addEventListener("click",()=>setAbout(at.hidden));
+const openAbout=()=>{if(location.hash==="#about")setAbout(true)};
+addEventListener("hashchange",openAbout);openAbout();
+document.querySelector('.top a[href="#about"]').addEventListener("click",()=>setAbout(true));
+renderHubPanel(null);
+// iframe auto-height (for embedding in Cargo)
+if(window.parent!==window){
+  document.documentElement.classList.add("embedded");
+  // best guess before the parent page tells us its real window height: the visible screen height
+  document.documentElement.style.setProperty("--pvh",Math.min(innerHeight,(screen.availHeight||900)-110)+"px");
+  addEventListener("message",e=>{if(e.data&&e.data.sddsViewport)document.documentElement.style.setProperty("--pvh",e.data.sddsViewport+"px")});
+  if("ResizeObserver" in window){new ResizeObserver(()=>parent.postMessage({sddsHeight:document.body.scrollHeight},"*")).observe(document.body)}
+}
+})();
+</script>
+</body>
+</html>
