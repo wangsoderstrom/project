@@ -73,6 +73,10 @@ section{padding:clamp(70px,10vw,140px) 0 0}
 .hubstage{position:relative}
 #hubsvg{width:100%;height:auto;display:block;overflow:visible;touch-action:manipulation}
 #hubsvg .diode{cursor:pointer}
+#hubsvg,#bodysvg,#sigsvg{-webkit-tap-highlight-color:transparent}
+#hubsvg [tabindex]:focus,#bodysvg [tabindex]:focus,#sigsvg [tabindex]:focus{outline:none}
+#hubsvg [tabindex]:focus-visible .core{stroke:var(--ink);stroke-width:2}
+#bodysvg [tabindex]:focus-visible,#sigsvg [tabindex]:focus-visible{outline:1px dotted var(--ink)}
 #hubsvg .core{fill:var(--ink);transform-box:fill-box;transform-origin:center;transition:fill .2s,transform .2s}
 #hubsvg .diode.lent .core,#hubsvg .diode.flick .core{fill:var(--dc)}
 #hubsvg .diode.hover .core,#hubsvg .diode.on .core{fill:var(--dc);transform:scale(1.6)}
