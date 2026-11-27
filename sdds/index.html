@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Sensory Data Donor System</title>
 <meta name="description" content="The Sensory Data Donor System — a speculative project on human collective sensing, distributed intelligence and the ethics of becoming infrastructure.">
 <meta property="og:title" content="Sensory Data Donor System">
@@ -23,6 +24,14 @@
   --c:#000000;
   --pad:clamp(18px,4vw,56px);
   --max:1320px;
+  --topbg:rgba(243,243,241,.92); --lbbg:rgba(243,243,241,.98); --track:#e3dfda; --hov:#ece9e5; --ph:#e6e5e2;
+}
+/* dark mode: the page draws its own dark theme (so browsers don't force-invert it and miss the SVG drawings) */
+@media (prefers-color-scheme:dark){
+  :root{
+    --ink:#f3f3f1; --paper:#121211; --mute:#8f8a86; --line:#f3f3f1; --glass:#1c1c1b; --soft:#171716; --c:#f3f3f1;
+    --topbg:rgba(18,18,17,.92); --lbbg:rgba(18,18,17,.98); --track:#3a3836; --hov:#262524; --ph:#222221;
+  }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -44,7 +53,7 @@ section{padding:clamp(70px,10vw,140px) 0 0}
 .hd{font-family:var(--sans);font-weight:500;text-transform:uppercase;letter-spacing:-.005em;line-height:1.02;margin:0}
 
 /* top bar */
-.top{position:sticky;top:0;z-index:20;background:rgba(243,243,241,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.top{position:sticky;top:0;z-index:20;background:var(--topbg);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;height:52px}
 .top a{text-decoration:none}
 .top nav{display:flex;gap:18px;flex-wrap:wrap}
@@ -86,11 +95,11 @@ section{padding:clamp(70px,10vw,140px) 0 0}
 .hubctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .stepper{display:flex;align-items:center;gap:6px}
 .stepper button{width:34px;height:34px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:14px}
-.stepper button:hover{background:var(--ink);color:#fff}
+.stepper button:hover{background:var(--ink);color:var(--paper)}
 .stepper .count{min-width:64px;text-align:center}
 .meter{display:flex;align-items:center;gap:8px}
 #meter{display:flex;gap:6px}
-.meter i{display:block;width:8px;height:8px;border-radius:50%;background:#e3dfda;transition:background .3s}
+.meter i{display:block;width:8px;height:8px;border-radius:50%;background:var(--track);transition:background .3s}
 .panel .k{margin-bottom:10px}
 #hubnode{margin-top:34px;padding-top:24px;border-top:1px solid var(--ink);min-height:190px}
 .panel .name{font-size:clamp(26px,2.9vw,42px);white-space:nowrap}
@@ -117,7 +126,7 @@ section{padding:clamp(70px,10vw,140px) 0 0}
 #bodysvg .lbl .hit{fill:transparent}
 #bodysvg .patch{fill:var(--paper);cursor:pointer;transition:fill .3s}
 #bodysvg .patch.on{fill:var(--c)}
-#bodysvg .patch:hover{fill:#ece9e5}
+#bodysvg .patch:hover{fill:var(--hov)}
 #bodysvg .patch.on:hover{fill:var(--c)}
 .domains{display:flex;flex-wrap:wrap;gap:8px}
 .domains .pill{transition:background .25s,color .25s,opacity .25s;opacity:.3}
@@ -165,14 +174,14 @@ section{padding:clamp(70px,10vw,140px) 0 0}
 /* gallery */
 .gal{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(8px,1.2vw,16px);margin-top:clamp(30px,5vw,60px)}
 .gal figure{margin:0}
-.gal img,.gal video{width:100%;height:100%;object-fit:cover;display:block;background:#e6e5e2;cursor:zoom-in}
+.gal img,.gal video{width:100%;height:100%;object-fit:cover;display:block;background:var(--ph);cursor:zoom-in}
 .gal video{cursor:default}
 .gal figcaption{margin-top:8px}
 .gal .fr{overflow:hidden}
 .third{grid-column:span 4}.third .fr{aspect-ratio:3/4}
 .half{grid-column:span 6}.half .fr{aspect-ratio:4/5}
 .full{grid-column:span 12}.full .fr{aspect-ratio:16/9}
-.lightbox{position:fixed;inset:0;background:rgba(243,243,241,.98);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;padding:4vh 4vw;cursor:zoom-out}
+.lightbox{position:fixed;inset:0;background:var(--lbbg);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;padding:4vh 4vw;cursor:zoom-out}
 .lightbox.show{display:flex}
 .lightbox img{max-width:100%;max-height:86vh;object-fit:contain}
 .lightbox .mono{margin-top:14px}
@@ -214,7 +223,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;padding-bottom:
   .top nav{display:none}
   .thead,.trow{grid-template-columns:1fr}
   .trow .pn{margin-top:6px}
-  .trow{border-top:1px solid #e3dfda}
+  .trow{border-top:1px solid var(--track)}
   .trow .bn::after{display:none}
   .trow .led{left:auto;right:0;top:18px}
   .thead .pill:last-child{display:none}
@@ -394,10 +403,10 @@ const pad=n=>String(n).padStart(2,"0");
 let sel=null; const lent=new Set();
 
 /* ---------- small marks ---------- */
-function mark(svg,d,box,fill){svg.setAttribute("viewBox",`${box[0]} ${box[1]} ${box[2]-box[0]} ${box[3]-box[1]}`);el("path",{d,fill:fill||"currentColor"},svg)}
+function mark(svg,d,box,fill){svg.setAttribute("viewBox",`${box[0]} ${box[1]} ${box[2]-box[0]} ${box[3]-box[1]}`);el("path",{d,style:`fill:${fill||"currentColor"}`},svg)}
 mark($("#brandmark"),V.logo,V.logoBox);
 mark($("#splashmark"),V.logo,V.logoBox,"#fff");
-mark($("#endmark"),V.logo,V.logoBox,"#000");
+mark($("#endmark"),V.logo,V.logoBox,"var(--ink)");
 mark($("#brL"),V.brL,[219,83,249.5,225.5],"#fff");
 mark($("#brR"),V.brR,[635.5,83,665.5,225.5],"#fff");
 ["#brL","#brR"].forEach(s=>{$(s).setAttribute("preserveAspectRatio","none");const p=$(s+" path");p.setAttribute("stroke","#fff");p.setAttribute("stroke-width","1");p.setAttribute("vector-effect","non-scaling-stroke")});
@@ -422,7 +431,7 @@ N.slice(1).forEach((d,i)=>{
 });
 // glow is clipped to the glass shape; number labels sit outside the badge
 diodes.forEach(g=>hub.appendChild(g));
-el("path",{d:V.hubRing,fill:"#000000",style:"pointer-events:none"},hub);
+el("path",{d:V.hubRing,style:"fill:var(--ink);pointer-events:none"},hub);
 // center hole -> hub info
 const center=el("ellipse",{class:"center",cx:442.5,cy:653,rx:30,ry:54,fill:"transparent"},hub);
 
@@ -464,7 +473,7 @@ function renderHubPanel(n,preview){
 /* ---------- BODY ---------- */
 const body=$("#bodysvg");
 const bdefs=el("defs",{},body);
-el("path",{id:"nerves",d:V.nerves,fill:"#000000"},body);
+el("path",{id:"nerves",d:V.nerves,style:"fill:var(--ink)"},body);
 const patchEls=V.patches.map(([n,d])=>{const p=el("path",{class:"patch",d,"data-n":n},body);p.addEventListener("click",()=>select(n));return p});
 // leader labels like the A3
 const L={1:[425.5,176.7,588.8,"r"],2:[495,214,588.8,"r"],0:[471.5,312.8,588.8,"r"],3:[450,378.9,656.1,"r"],4:[608.3,520.4,759.7,"r"],6:[441.9,556.6,759.7,"r"],5:[274,542.4,137,"l"],7:[254.4,660.7,137,"l"],8:[347.9,734.4,137,"l"]};
@@ -508,7 +517,7 @@ N.slice(1).forEach((d,i)=>{
   d.dom.forEach((dm,j)=>{
     const y=mid+off[j], Y=DY[dm];
     const c=el("path",{class:"cv",d:`M611 ${y}C${611+125} ${y} ${870-125} ${Y} 870 ${Y}`,"data-n":d.n,"data-d":dm},cg);curves.push(c);
-    el("circle",{cx:611,cy:y,r:1.5,fill:"#000000"},sg);
+    el("circle",{cx:611,cy:y,r:1.5,style:"fill:var(--ink)"},sg);
   });
   g.addEventListener("click",()=>select(d.n));
   g.addEventListener("keydown",e=>{if(e.key==="Enter"){select(d.n)}});
@@ -518,7 +527,7 @@ N.slice(1).forEach((d,i)=>{
 });
 const domEls={};
 Object.entries(DY).forEach(([k,y])=>{
-  el("circle",{cx:870,cy:y,r:1.5,fill:"#000000"},sg);
+  el("circle",{cx:870,cy:y,r:1.5,style:"fill:var(--ink)"},sg);
   const g=el("g",{class:"dom","data-d":k},sg);
   const r=el("rect",{x:890,y:y-13,width:120,height:26,rx:13},g);
   const t=el("text",{x:900,y:y+5.6},g);t.textContent=DOM[k];
