@@ -420,8 +420,8 @@ hub.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")startFlicker(
 hub.addEventListener("pointerleave",stopFlicker);
 diodes.forEach(g=>{
   const n=+g.dataset.n;
-  g.addEventListener("pointerenter",()=>{g.classList.add("hover");if(sel!==n)renderHubPanel(n,true)});
-  g.addEventListener("pointerleave",()=>{g.classList.remove("hover");renderHubPanel(sel)});
+  g.addEventListener("pointerenter",e=>{if(e.pointerType==="touch")return;g.classList.add("hover");if(sel!==n)renderHubPanel(n,true)});
+  g.addEventListener("pointerleave",e=>{g.classList.remove("hover");if(e.pointerType==="touch")return;renderHubPanel(sel)});
   g.addEventListener("click",e=>{e.stopPropagation();select(n)});
   g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n)}});
 });
